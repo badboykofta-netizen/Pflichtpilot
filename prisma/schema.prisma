@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+// Verkäuferdaten pro Shop (Pflichtangaben für die E-Rechnung)
+model ShopSettings {
+  shop             String   @id
+  name             String
+  street           String
+  zip              String
+  city             String
+  country          String   @default("DE")
+  vatId            String?
+  taxNumber        String?
+  email            String
+  phone            String
+  contactName      String
+  iban             String?
+  bic              String?
+  kleinunternehmer Boolean  @default(false)
+  invoicePrefix    String   @default("RE-")
+  nextNumber       Int      @default(1)
+  autoSend         Boolean  @default(false)
+  updatedAt        DateTime @updatedAt
+}
+
+model Invoice {
+  id               String   @id @default(cuid())
+  shop             String
+  orderId          String
+  orderName        String
+  number           String?
+  isB2B            Boolean
+  eInvoiceRequired Boolean
+  reasons          String   // JSON-Array
+  buyerName        String?
+  buyerEmail       String?
+  gross            Float?
+  status           String   // b2c | valid | invalid | skipped | error | missing_settings
+  messages         String   @default("[]") // JSON-Array (KoSIT-Meldungen)
+  xml              String?
+  pdf              Bytes?
+  sentAt           DateTime?
+  createdAt        DateTime @default(now())
+
+  @@unique([shop, orderId])
+  @@index([shop, createdAt])
+}
