@@ -29,7 +29,7 @@
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
     "@e-invoice-eu/core": "3.4.4",
-    "@prisma/client": "^6.19.0",
+    "@prisma/client": "^7.10.1",
     "@react-router/dev": "7.18.2",
     "@react-router/fs-routes": "7.18.2",
     "@react-router/node": "7.18.2",
@@ -40,7 +40,7 @@
     "fflate": "^0.8.4",
     "isbot": "^5.1.31",
     "nodemailer": "^10.6.7",
-    "prisma": "^6.19.0",
+    "prisma": "^7.10.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router": "7.18.2",
