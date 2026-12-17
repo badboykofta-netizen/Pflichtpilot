@@ -1,0 +1,41 @@
+{%- comment -%}
+  Pflichtpilot: GPSR-Angaben auf der Produktseite (VO (EU) 2023/988, Art. 19).
+  Liest die Produkt-Metafelder im Namespace "gpsr".
+{%- endcomment -%}
+{%- assign g = product.metafields.gpsr -%}
+{%- if g.manufacturer_name != blank or g.warnings != blank -%}
+<details class="pflichtpilot-gpsr" {% if block.settings.open %}open{% endif %} {{ block.shopify_attributes }}>
+  <summary>{{ block.settings.heading }}</summary>
+  {%- if g.manufacturer_name != blank -%}
+    <p><strong>Hersteller:</strong><br>
+      {{ g.manufacturer_name.value | escape }}<br>
+      {{ g.manufacturer_address.value | escape | newline_to_br }}<br>
+      {{ g.manufacturer_contact.value | escape }}</p>
+  {%- endif -%}
+  {%- if g.eu_rp_name != blank -%}
+    <p><strong>Verantwortliche Person in der EU:</strong><br>
+      {{ g.eu_rp_name.value | escape }}<br>
+      {{ g.eu_rp_address.value | escape | newline_to_br }}<br>
+      {{ g.eu_rp_contact.value | escape }}</p>
+  {%- endif -%}
+  {%- assign v = product.selected_or_first_available_variant -%}
+  {%- if v.sku != blank or v.barcode != blank -%}
+    <p><strong>Produktkennung:</strong> {{ product.type | escape }}{% if v.sku != blank %} · Art.-Nr. {{ v.sku | escape }}{% endif %}{% if v.barcode != blank %} · GTIN {{ v.barcode | escape }}{% endif %}</p>
+  {%- endif -%}
+  {%- if g.warnings != blank -%}
+    <p><strong>Warn- und Sicherheitshinweise:</strong><br>{{ g.warnings.value | escape | newline_to_br }}</p>
+  {%- endif -%}
+</details>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "GPSR-Angaben",
+  "target": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Produktsicherheit & Hersteller" },
+    { "type": "checkbox", "id": "open", "label": "Standardmäßig aufgeklappt", "default": false }
+  ]
+}
+{% endschema %}

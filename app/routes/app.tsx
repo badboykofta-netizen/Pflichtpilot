@@ -20,6 +20,7 @@ export default function App() {
       <s-app-nav>
         <s-link href="/app">Übersicht</s-link>
         <s-link href="/app/invoices">Rechnungen</s-link>
+        <s-link href="/app/gpsr">Produktsicherheit</s-link>
         <s-link href="/app/settings">Einstellungen</s-link>
       </s-app-nav>
       <Outlet />
