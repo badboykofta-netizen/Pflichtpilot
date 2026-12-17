@@ -1,5 +1,7 @@
 // Ablauf je Bestellung: B2B erkennen → E-Rechnung erzeugen → KoSIT prüfen → speichern → optional senden.
 import nodemailer from "nodemailer";
+import { createHash } from "node:crypto";
+import { planLimit } from "./plans";
 import prisma from "../db.server";
 import { detectB2B, type ShopifyOrderPayload } from "./b2b";
 import { generateEInvoice } from "./einvoice/generate.server";
@@ -38,7 +40,28 @@ export async function processOrder(
   if (!b2b.isB2B) return save({ status: "b2c" });
   if (!settings) return save({ status: "missing_settings" });
 
+  // § 14 Abs. 4 UStG: ohne vollständige Käuferangaben wird keine Rechnung erzeugt.
+  const missing = [
+    !(b2b.companyName || addr?.name) && "Name/Firma des Käufers",
+    !addr?.address1 && "Straße des Käufers",
+    !addr?.zip && "PLZ des Käufers",
+    !addr?.city && "Ort des Käufers",
+    !b2b.buyerCountry && "Land des Käufers",
+  ].filter(Boolean) as string[];
+  if (missing.length)
+    return save({ status: "missing_data", messages: JSON.stringify(missing.map((m) => `${m} fehlt`)) });
+
   // Fortlaufende Rechnungsnummer (§14 UStG); bei Wiederholung alte Nummer behalten
+  // Abo-Kontingent (nur echte, gültige E-Rechnungen im laufenden Monat)
+  if (!opts.demo && !existing?.number) {
+    const plan = await prisma.shopPlan.findUnique({ where: { shop } });
+    const start = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const used = await prisma.invoice.count({
+      where: { shop, status: "valid", createdAt: { gte: start }, NOT: { number: { startsWith: "DEMO-" } } },
+    });
+    if (used >= planLimit(plan?.plan)) return save({ status: "limit" });
+  }
+
   // Demo-Rechnungen dürfen die lückenlose Nummernfolge nicht verbrauchen.
   let number = existing?.number ?? (opts.demo ? `DEMO-${Date.now()}` : undefined);
   if (!number) {
@@ -61,6 +84,7 @@ export async function processOrder(
       messages: JSON.stringify(res.validation.messages),
       xml: res.xrechnungXml,
       pdf: Buffer.from(res.zugferdPdf),
+      hash: createHash("sha256").update(res.xrechnungXml).update(res.zugferdPdf).digest("hex"),
     });
     if (settings.autoSend && !opts.demo && res.validation.status === "valid") await sendInvoice(inv.id);
     return inv;

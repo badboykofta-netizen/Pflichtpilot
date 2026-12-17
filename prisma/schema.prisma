@@ -71,6 +71,7 @@ model Invoice {
   messages         String   @default("[]") // JSON-Array (KoSIT-Meldungen)
   xml              String?
   pdf              Bytes?
+  hash             String?  // SHA-256 von XML+PDF (GoBD: Unveränderbarkeit nachweisbar)
   sentAt           DateTime?
   createdAt        DateTime @default(now())
 
@@ -117,4 +118,21 @@ model GpsrProductStatus {
   updatedAt DateTime @updatedAt
 
   @@id([shop, productId])
+}
+
+// Aktuelle Abo-Stufe (Cache, Quelle ist Shopify Billing)
+model ShopPlan {
+  shop      String   @id
+  plan      String   @default("Free")
+  updatedAt DateTime @updatedAt
+}
+
+// Nachweis von DSGVO-Anfragen (Art. 5 Abs. 2 DSGVO Rechenschaftspflicht)
+model PrivacyRequest {
+  id        String   @id @default(cuid())
+  shop      String
+  topic     String
+  payload   String
+  action    String
+  createdAt DateTime @default(now())
 }

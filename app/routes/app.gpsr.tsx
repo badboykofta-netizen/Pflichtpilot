@@ -89,7 +89,7 @@ export default function Gpsr() {
             <Form method="post"><input type="hidden" name="intent" value="scan" /><s-button type="submit" loading={busy}>Katalog prüfen</s-button></Form>
             <Form method="post" id="apply"><input type="hidden" name="intent" value="apply" /><s-button type="submit" loading={busy}>Leere Felder per Regel auffüllen</s-button></Form>
           </s-stack>
-          <s-paragraph>Vorhandene Angaben werden nie überschrieben. Anzeige im Shop: Theme-Editor → Produktseite → Block „GPSR-Angaben“ hinzufügen.</s-paragraph>
+          <s-paragraph>Hinweis: Dies ist eine Prüfhilfe. Ob ein Produkt Warnhinweise braucht und ob die Angaben stimmen, prüfen Sie selbst. Vorhandene Angaben werden nie überschrieben. Anzeige im Shop: Theme-Editor → Produktseite → Block „GPSR-Angaben“ hinzufügen.</s-paragraph>
         </s-stack>
       </s-section>
 

@@ -11,6 +11,8 @@ const LABEL: Record<string, [string, "success" | "critical" | "warning" | "neutr
   skipped: ["Nicht geprüft", "warning"],
   missing_settings: ["Firmendaten fehlen", "warning"],
   b2c: ["Privatkunde", "neutral"],
+  limit: ["Kontingent erschöpft", "critical"],
+  missing_data: ["Pflichtangaben fehlen", "critical"],
 };
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -43,6 +45,7 @@ export default function Invoices() {
   const res = useActionData<typeof action>() as { ok?: string; error?: string } | undefined;
   return (
     <s-page heading="Rechnungen">
+      <s-link slot="secondary-actions" href="/app/invoices/export" target="_blank">Alle exportieren (ZIP)</s-link>
       {res?.ok && <s-banner tone="success">{res.ok}</s-banner>}
       {res?.error && <s-banner tone="critical">{res.error}</s-banner>}
       <s-section padding="none">

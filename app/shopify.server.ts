@@ -2,10 +2,24 @@ import "@shopify/shopify-app-react-router/adapters/node";
 import {
   ApiVersion,
   AppDistribution,
+  BillingInterval,
   shopifyApp,
 } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
+import { PAID_PLANS, PLANS } from "./lib/plans";
+
+// Shopify Billing: Abrechnung, Steuern und Auszahlung über Shopify (kein Stripe nötig)
+const billing = Object.fromEntries(
+  PAID_PLANS.map((p) => [
+    p,
+    {
+      lineItems: [
+        { amount: PLANS[p].price, currencyCode: "EUR", interval: BillingInterval.Every30Days },
+      ],
+    },
+  ]),
+) as never;
 
 const shopify = shopifyApp({
   apiKey: process.env.SHOPIFY_API_KEY,
@@ -16,6 +30,7 @@ const shopify = shopifyApp({
   authPathPrefix: "/auth",
   sessionStorage: new PrismaSessionStorage(prisma),
   distribution: AppDistribution.AppStore,
+  billing,
   future: {
     expiringOfflineAccessTokens: true,
   },
