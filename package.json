@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
-    "@e-invoice-eu/core": "^3.4.4",
+    "@e-invoice-eu/core": "3.4.4",
     "@prisma/client": "^6.19.0",
     "@react-router/dev": "7.18.2",
     "@react-router/fs-routes": "7.18.2",

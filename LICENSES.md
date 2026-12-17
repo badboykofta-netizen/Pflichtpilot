@@ -4,6 +4,16 @@ Erzeugt mit `npm run licenses`. Zusätzlich: KoSIT-Validator und XRechnung-Konfi
 
 3 Paket(e) außerhalb von MIT/Apache-2.0/BSD/ISC.
 
+## Freigegebene Ausnahme: WTFPL (Legal, 17.12.2026)
+
+`@e-invoice-eu/core` 3.4.4 und `@esgettext/runtime` 1.3.10 stehen unter der WTFPL Version 2 (http://www.wtfpl.net/txt/copying/). Sie erlaubt kommerzielle Nutzung, Änderung und Weitergabe ohne Bedingungen, ohne Copyleft und ohne Namensnennung.
+
+- Die WTFPL ist **nicht OSI-zertifiziert**. Bei einer Due Diligence (Verkauf, Investition) kann das nachgefragt werden. Optional: den Autor um eine Zusatzlizenz unter MIT bitten.
+- Versionen sind in package.json exakt gepinnt und im Lockfile festgehalten. **Bei jedem Update die Lizenz neu prüfen** (ein Wechsel zu Copyleft wäre ein Problem).
+- Sonst gilt: nur MIT oder Apache 2.0, keine GPL/AGPL.
+
+## Liste
+
 | Paket | Lizenz | |
 |---|---|---|
 | @babel/code-frame@7.29.20 | MIT |  |
