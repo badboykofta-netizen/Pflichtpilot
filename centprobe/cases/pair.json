@@ -1,0 +1,8 @@
+{
+  "currency": "EUR",
+  "taxes_included": true,
+  "total_price": "3.98",
+  "line_items": [
+    { "quantity": 2, "price": "1.99", "tax_lines": [{ "rate": 0.19 }] }
+  ]
+}
