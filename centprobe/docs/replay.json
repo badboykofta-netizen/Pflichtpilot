@@ -1,0 +1,17 @@
+{
+  "revision": "4dec73aa87a5ffcd80adae4757cbbca75cf72aa8",
+  "records": [
+    {
+      "name": "mixed",
+      "declared": "432.30",
+      "components": "334.60",
+      "builder": "334.62"
+    },
+    {
+      "name": "pair",
+      "declared": "3.98",
+      "components": "3.98",
+      "builder": "3.97"
+    }
+  ]
+}

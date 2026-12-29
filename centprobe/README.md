@@ -1,16 +1,28 @@
 # Centprobe
 
-Use three offline tools on synthetic, tax-inclusive EUR orders. Node.js 24, no install.
+**Why did two items at €1.99 turn into €3.97?** Inspect the arithmetic offline.
+The €3.98 target falls between €3.97 and €3.99 if the group net must be in
+whole cents and 19% tax is rounded half up. A change to the line price alone
+cannot always close the gap under that rule.
 
-- node cli.mjs trim cases/mixed.json keeps just the arithmetic inputs.
-- node cli.mjs check cases/mixed.json reconciles gross prices, discounts and shipping.
-- node cli.mjs round cases/mixed.json reconstructs gross from rounded unit nets.
-- node --test runs the regression suite.
+Use Node.js 24 from the Centprobe directory. No installation or API key is required.
 
-The mixed sample selects arithmetic fields from [the public Pflichtpilot sample](https://github.com/badboykofta-netizen/Pflichtpilot/blob/4dec73aa87a5ffcd80adae4757cbbca75cf72aa8/tests/fixtures/order-b2b-de.json).
-It intentionally fails both checks for different reasons. A comparison returns 1 for
-a difference, 2 for invalid input, 0 for a match. The input format supports one tax
-rate of 0, 7 or 19 percent per line. This is a narrow experiment for software tests.
-No invoice validation or tax advice. Review amounts and quantities before sharing.
+```sh
+node --test
+node cli.mjs check cases/pair.json
+node cli.mjs round cases/mixed.json
+node cli.mjs solve cases/pair.json
+node cli.mjs shrink cases/mixed.json
+node scripts/sweep.mjs
+```
 
+The two difference examples (`round` and `solve` above) deliberately exit 1.
+
+| Tool | Command | Result |
+|---|---|---|
+| Fixture | trim / shrink | Keep arithmetic inputs, then remove rows while preserving signed drift. |
+| Control | check | Compare the declared total with products less discounts plus shipping. |
+| Rounding lab | round / solve | Trace the reconstruction and check which group totals are attainable. |
+
+See the [method, source links and reproduction](docs/method.md). Only use synthetic data.
 Built with AI assistance. MIT licensed.

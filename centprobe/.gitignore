@@ -4,3 +4,5 @@ private/
 .env*
 .DS_Store
 *.log
+
+!tools/
