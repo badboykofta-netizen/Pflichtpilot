@@ -1,0 +1,76 @@
+{
+  "ExpenseDocuments": [
+    {
+      "ExpenseIndex": 1,
+      "SummaryFields": [
+        {
+          "Type": {
+            "Text": "TOTAL",
+            "Confidence": 99
+          },
+          "ValueDetection": {
+            "Text": "€ 12,40",
+            "Confidence": 98
+          },
+          "Currency": {
+            "Code": "EUR"
+          }
+        }
+      ],
+      "LineItemGroups": [
+        {
+          "LineItemGroupIndex": 1,
+          "LineItems": [
+            {
+              "LineItemExpenseFields": [
+                {
+                  "Type": {
+                    "Text": "PRICE",
+                    "Confidence": 99
+                  },
+                  "ValueDetection": {
+                    "Text": "2,50",
+                    "Confidence": 98
+                  },
+                  "Currency": {
+                    "Code": "EUR"
+                  }
+                },
+                {
+                  "Type": {
+                    "Text": "UNIT_PRICE",
+                    "Confidence": 99
+                  },
+                  "ValueDetection": {
+                    "Text": "1,25",
+                    "Confidence": 98
+                  },
+                  "Currency": {
+                    "Code": "EUR"
+                  }
+                }
+              ]
+            },
+            {
+              "LineItemExpenseFields": [
+                {
+                  "Type": {
+                    "Text": "PRICE",
+                    "Confidence": 99
+                  },
+                  "ValueDetection": {
+                    "Text": "9,90",
+                    "Confidence": 98
+                  },
+                  "Currency": {
+                    "Code": "EUR"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

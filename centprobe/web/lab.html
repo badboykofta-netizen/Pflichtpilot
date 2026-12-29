@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Centprobe · Rundungslabor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#142f2f;font:16px/1.48 system-ui,sans-serif}
+main{width:min(1020px,93%);margin:24px auto 50px}
+header,.flex,.choices,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c7d2c8;padding:5px 0 17px}
+.logo{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:840;letter-spacing:-.7px}
+.symbol{display:inline-grid;place-items:center;width:34px;height:34px;background:#cafd72;border-radius:12px 3px;font:900 24px/1 monospace;color:#173d35}
+small,.eyebrow{letter-spacing:.08em;font:650 12px/1.5 ui-monospace,monospace;text-transform:uppercase}
+.eyebrow{color:#38675d}.intro{margin:27px 0 22px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.043em;line-height:1.13}
+h2{font-size:22px;letter-spacing:-.6px;line-height:1.2}
+p{margin-top:9px;max-width:76ch}p.sub{color:#45635a}
+button,input,select{font:inherit;color:inherit;border:1px solid #b5c5b9;border-radius:9px;background:#fff;padding:10px 13px;max-width:100%}
+button{cursor:pointer;font-size:14px;font-weight:660}button:hover{border-color:#1f6c55}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #238763;outline-offset:3px}
+button[aria-pressed=true],button.strong{background:#183c36;color:white;border-color:#183c36}
+.tabs{justify-content:flex-start;gap:7px;margin:16px 0}
+.grid{display:grid;grid-template-columns:minmax(0, .87fr) minmax(0,1.35fr);gap:17px}
+.card{background:#fff;border:1px solid #d5dfd6;border-radius:18px;padding:24px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 10px}
+label{display:block;color:#365c53;font-weight:600;font-size:13px}input,select{display:block;width:100%;margin-top:6px;color:#163f34;font-size:17px;font-weight:520;background:#f8faf6}
+#recipe{margin:18px 0}.row{display:flex;justify-content:space-between;border-bottom:1px solid #e4e9e2;padding:10px 0;gap:10px}
+.row span:last-child{white-space:nowrap;font-weight:650}#headline{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.nums{font-variant-numeric:tabular-nums}strong.total{display:block;font-size:clamp(25px,3.8vw,40px);letter-spacing:-.045em;line-height:1.35;overflow-wrap:anywhere}
+.dark{color:#f4fffa;background:#103b33;border-color:#103b33}
+.dark small{color:#c3dfd4}.dark #rebuilt{color:#cbfc89}
+#verdict{border-top:1px solid #40635a;margin-top:18px;padding-top:16px}
+#gap{background:#cdf598;color:#18392d;padding:4px 11px;font-size:15px;display:inline-block;border-radius:6px;font-weight:750;margin:0 0 10px}
+#gap[data-kind=drift]{color:#522e10;background:#ffd8a1}
+#headerHint{color:#825222;font-size:14px;background:#fff5df;border-radius:7px;padding:11px}
+.dark p{font-size:15px;color:#d6e8df}.dark .row{border-color:#3e685e;padding:9px 0;font-size:14px}
+#choices{margin-top:13px}
+#err{color:#882c20;margin-top:10px;font-size:14px}
+[hidden]{display:none!important}.bottom{margin-top:17px}.bottom p{font-size:14px}.bottom button{margin-top:12px}
+a{color:#165c49;text-underline-offset:3px}.foot{font-size:13px;color:#536861;margin-top:19px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}main{margin-top:13px}.card{padding:18px}button{padding:10px}.dark .row{font-size:13px}.tabs{gap:6px}}
+@media(max-width:420px){.row{flex-wrap:wrap}.fields{gap:9px}.dark small{font-size:10px}#headline{gap:10px}}
+</style></head>
+<body><main>
+<header><div class="logo"><span class="symbol" aria-hidden="true">¢</span>Centprobe</div><small>0.4.0 · Offline · MIT</small></header>
+<section class="intro"><h1>Wo bleibt der eine Cent?</h1>
+<p class="sub">Vergleiche die Bruttosumme mit einer Rechnung, die zuerst den Nettopreis pro Stück auf Cent rundet.</p></section>
+<nav aria-label="Beispiel wählen" class="tabs">
+<button type="button" id="pair" aria-pressed="true">2 × 1,99 €</button>
+<button type="button" id="mixed" aria-pressed="false">Pflichtpilot-Testfall</button>
+<button type="button" id="match" aria-pressed="false">Ohne Differenz</button>
+</nav>
+<div class="grid nums">
+<section class="card"><div class="eyebrow">01 / Eingabe</div><h2 id="caseName">Eigene Position</h2>
+<div id="fields" class="fields">
+<label>Bruttopreis in €<input inputmode="decimal" id="price" value="1,99" maxlength="9"></label>
+<label>Stückzahl<input inputmode="numeric" id="qty" value="2" maxlength="4"></label>
+<label>Steuersatz<select id="rate"><option>19</option><option>7</option><option>0</option></select></label>
+<label>Gesamtrabatt in €<input inputmode="decimal" id="discount" value="0,00" maxlength="9"></label></div>
+<div id="recipe" hidden></div>
+<p id="headerHint" hidden></p>
+<p id="err" role="alert" hidden></p>
+<p id="tip" class="sub">Ändere den Preis oder die Menge. Die Auswertung aktualisiert sich sofort.</p>
+</section>
+<section class="card dark" aria-live="polite">
+<div id="result"><div id="headline"><div><small>Bruttosumme</small><strong class="total" id="gross"></strong></div><div><small>Rückrechnung</small><strong class="total" id="rebuilt"></strong></div></div>
+<div id="verdict"><span id="gap"></span><h2 id="reason"></h2><p id="message"></p></div>
+<div id="choices"></div></div>
+<p id="waiting" hidden>Bitte prüfe die Eingabe.</p>
+</section>
+</div>
+<section class="card bottom flex"><div><div class="eyebrow">02 / Weitergeben</div><h2>Den Fall reproduzieren</h2>
+<p>Der JSON-Export enthält Mengen, Beträge und Steuersätze. Prüfe diese Werte vor dem Teilen.</p></div>
+<div><button id="save" class="strong">Testfall speichern</button> <button id="reduce">Fall verkleinern</button></div></section>
+<div class="foot">Das Modell rundet kaufmännisch je Steuersatz. Es prüft weder Steuerrecht noch Rechnungsformate. Alle Berechnungen laufen lokal. <a href="https://github.com/badboykofta-netizen/Pflichtpilot/tree/centprobe/centprobe" rel="noreferrer">Quellcode ansehen</a></div>
+<!-- PRIVATE_APPENDIX -->
+</main>
+<script>
+'use strict';
+/* INSERT_CORE */
+const sample = /* INSERT_ORDER */;
+const el = id => document.getElementById(id);
+let active = 'pair', current;
+const fmt = s => s.replace('.', ',') + ' €';
+function parseEUR(value) {
+  const clean = value.trim().replace(',','.');
+  if (!/^(0|[1-9][0-9]{0,4})([.][0-9]{1,2})?$/.test(clean)) throw Error('INPUT');
+  const [whole, fraction=''] = clean.split('.');
+  return whole + '.' + fraction.padEnd(2,'0');
+}
+function row(parent, a, b) {
+  const line = document.createElement('div');
+  line.className = 'row';
+  for (const text of [a,b]) {
+    const span = document.createElement('span');
+    span.textContent = text;
+    line.append(span);
+  }
+  parent.append(line);
+}
+function getCase() {
+  if (active === 'mixed') return sample;
+  const price = parseEUR(el('price').value), amount = parseEUR(el('discount').value);
+  if (!/^[1-9][0-9]{0,3}$/.test(el('qty').value)) throw Error('QTY');
+  const quantity = Number(el('qty').value);
+  const gross = cents(price)*BigInt(quantity)-cents(amount);
+  if (gross < 0n) throw Error('DISCOUNT');
+  const rate = Number(el('rate').value)/100;
+  return {currency:'EUR', taxes_included:true, total_price:decimal(gross),
+    line_items:[{price,quantity,tax_lines:[{rate}],discount_allocations:[{amount}]}]};
+}
+function render() {
+  el('err').hidden = el('waiting').hidden = true;
+  el('result').hidden = false;
+  el('choices').replaceChildren();
+  el('recipe').replaceChildren();
+  el('headerHint').hidden = true;
+  current = null;
+  try {
+    const input = getCase(), c = check(input), r = round(input), s = solve(input);
+    current = input;
+    el('save').disabled = false;
+    el('reduce').disabled = r.matches;
+    el('reduce').hidden = r.matches || (input.line_items.length === 1 && !input.shipping_lines?.length);
+    if (active === 'mixed') {
+      for (const item of c.lines) row(el('recipe'),item.kind === 'shipping' ? 'Versand' :
+        item.quantity + ' × ' + fmt(item.price) + (item.discount === '0.00' ? '' : ' − ' + fmt(item.discount)),fmt(item.gross));
+      row(el('recipe'),'Gesamtwert im Test',fmt(c.declared));
+      el('headerHint').textContent = 'Der angegebene Gesamtwert liegt ' + fmt(c.declaredMinusComponents) +
+        ' über der Summe der Positionen. Das ist eine eigene Abweichung.';
+      el('headerHint').hidden = false;
+    }
+    el('gross').textContent = fmt(c.components);
+    el('rebuilt').textContent = fmt(r.rebuilt);
+    el('gap').dataset.kind = r.matches ? 'ok' : 'drift';
+    const delta = r.rebuiltMinusComponents;
+    el('gap').textContent = (delta[0] !== '-' && !r.matches ? '+' : '') + fmt(delta) + ' Differenz';
+    el('reason').textContent = !s.matches ? 'Kein exakter Nettocent möglich' :
+      r.matches ? 'Die Summen stimmen überein' : 'Eine exakte Gruppensumme ist möglich';
+    el('message').textContent = !s.matches ?
+      'Mit ganzen Nettocents und einmal gerundeter Steuer pro Satz liegt das Ziel zwischen zwei erreichbaren Summen.' :
+      'Diese Nettobeträge ergeben mit der jeweiligen Steuer exakt die Bruttosumme. Die Zuordnung zu einzelnen Zeilen bleibt offen.';
+    for (const g of s.groups) for (const v of g.choices)
+      row(el('choices'), g.percent + ' % · ' + fmt(v.net) + ' + ' + fmt(v.tax), '= ' + fmt(v.gross));
+  } catch (e) {
+    el('save').disabled = el('reduce').disabled = true;
+    el('result').hidden = true;
+    el('waiting').hidden = el('err').hidden = false;
+    el('err').textContent = e.message === 'NEGATIVE_ROUNDED_NET' ?
+      'Der gerundete Nettorabatt übersteigt den Nettowert.' :
+      'Bitte prüfe Preis, Menge (1 bis 9999) und Rabatt. Beträge dürfen höchstens zwei Nachkommastellen haben. Der Rabatt darf die Summe nicht übersteigen.';
+  }
+}
+function select(name) {
+  active = name;
+  for (const id of ['pair','mixed','match']) el(id).setAttribute('aria-pressed',String(name===id));
+  el('fields').hidden = el('tip').hidden = name==='mixed';
+  el('recipe').hidden = name!=='mixed';
+  el('caseName').textContent = name==='mixed' ? 'Öffentliche Testbestellung' : 'Eigene Position';
+  el('price').value = name==='match' ? '11,90' : '1,99';
+  el('qty').value='2'; el('discount').value='0,00'; el('rate').value='19';
+  render();
+}
+for (const name of ['pair','mixed','match']) el(name).onclick = () => select(name);
+for (const id of ['price','qty','rate','discount']) el(id).oninput = () => {
+  for (const name of ['pair','mixed','match']) el(name).setAttribute('aria-pressed','false');
+  render();
+};
+function save(reduced) {
+  if (!current) return;
+  const payload = JSON.stringify(reduced ? shrink(current) : trim(current),null,2) + '\n';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([payload],{type:'application/json'}));
+  link.download = reduced ? 'centprobe-reduced.json' : 'centprobe-case.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+}
+el('save').onclick = () => save(false);
+el('reduce').onclick = () => save(true);
+select('pair');
+</script></body></html>

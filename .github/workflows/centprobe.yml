@@ -1,0 +1,36 @@
+name: Centprobe
+on:
+  push:
+    branches: [centprobe, main]
+    paths:
+      - 'centprobe/**'
+      - '.github/workflows/centprobe.yml'
+  pull_request:
+    paths:
+      - 'centprobe/**'
+      - '.github/workflows/centprobe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: centprobe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run unit tests and offline demo checks
+        run: node --test
+      - name: Compare reference grid and run a moving window
+        run: |
+          node scripts/sweep.mjs 0
+          diff -u docs/baseline.md out/summary.md
+          node scripts/sweep.mjs --daily
