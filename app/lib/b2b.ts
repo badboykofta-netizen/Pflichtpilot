@@ -61,7 +61,7 @@ const VAT_FORMAT = /^(?:[A-Z]{2}|EL)[A-Z0-9+*]{2,12}$/;
 
 export function normalizeVatId(raw: string | null | undefined): string | null {
   if (!raw) return null;
-  const v = raw.replace(/[\s.\-]/g, "").toUpperCase();
+  const v = raw.replace(/[\s.-]/g, "").toUpperCase();
   return VAT_FORMAT.test(v) ? v : null;
 }
 

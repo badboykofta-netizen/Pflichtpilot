@@ -28,7 +28,9 @@ The [input](https://github.com/badboykofta-netizen/Pflichtpilot/blob/4dec73aa87a
 and [builder](https://github.com/badboykofta-netizen/Pflichtpilot/blob/4dec73aa87a5ffcd80adae4757cbbca75cf72aa8/app/lib/einvoice/build.ts)
 are pinned. In this directory's parent (the Centprobe project), run
 `node scripts/replay.mjs /path/to/Pflichtpilot`. The script reads four files
-from an existing checkout, verifies their SHA-256 digests, strips TypeScript types
+from an existing checkout. It normalizes line endings and restores one redundant
+regex escape removed by the integration branch. It verifies the original SHA-256
+digests, strips TypeScript types
 and redirects one relative import in memory. Only the reviewed, pinned modules are
 imported. No store, customer data, PDF generation or schema validator is involved.
 The second case replaces the products, shipping and header with a synthetic pair.

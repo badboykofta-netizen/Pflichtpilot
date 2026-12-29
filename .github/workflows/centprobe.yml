@@ -29,6 +29,10 @@ jobs:
           package-manager-cache: false
       - name: Run unit tests and offline demo checks
         run: node --test
+      - name: Reproduce the pinned totals
+        run: |
+          node scripts/replay.mjs > replay-output.json
+          diff -u docs/replay.json replay-output.json
       - name: Compare reference grid and run a moving window
         run: |
           node scripts/sweep.mjs 0
